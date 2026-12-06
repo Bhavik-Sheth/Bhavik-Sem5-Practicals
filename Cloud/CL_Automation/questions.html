@@ -1,0 +1,169 @@
+<html>
+  <body>
+    <div style="padding: 5px 40px 5px 20px;">
+      <h2 style="color:#194EC4;">AWS Academy Cloud Architecting - Module 10 Challenge Lab Questions</h2>
+
+      <!--NOTE to localization team: Copy this English questions.html file. Rename the copy as one of 'questions-es.html', 'questions-ja.html', 'questions-ko.html', 'questions-pt.html', or 'questions-zh.html'. Then, localize the questions and post the resulting file to the same aws-tc-largeobjects.s3-us-west-2.amazonaws.com/<sku>/<dir>/ location where you found the questions.html English version.-->
+
+      <!--Important: do not edit this line! The lambda function that processes this template will adjust it as needed.-->
+      <p>View questions in: <a href="questions.html">English</a>     </p>
+
+        <!--START Q1-->
+        <div style="border: 1px solid grey; padding: 5px 10px 5px 10px; border-radius: 25px; background-color: #EEF0F5;">
+          <!--TO DO: edit the question text. -->
+          <h3>Question 1: Was an S3 bucket created, even if you did not specify a name for the bucket? If so, what name was it given?</h3>
+          <form method="POST" action="https://803ohk16ee.execute-api.us-east-1.amazonaws.com/RecordAnswers">
+              <!--TO DO: increment the qnum value to match the question number. Do not change type or name.-->
+              <input type="hidden" name="qnum" value="1">
+              <!--TO DO: edit the multiple choice text. Do not change the value or name values.-->
+              <input type="radio" id="a1" name="answer" value="A">
+                  <label for="a1">No, the bucket was not created.
+                  </label><br>
+              <input type="radio" id="a2" name="answer" value="B">
+                  <label for="a2">Yes, and it was given a name in the format [logical ID of resource in the template]-[stack name]-[some random letters and numbers]
+                  </label><br>
+              <input type="radio" id="a3" name="answer" value="C">
+                  <label for="a3">Yes, and it was given a name in the format [stack name]-[logical ID of resource in the template]-[some random letters and numbers]
+                  </label><br>
+              <input type="radio" id="a4" name="answer" value="D">
+                  <label for="a4">Yes, and it was given a name in the format [logical ID of resource in the template]-[stack name]
+                  </label><br>
+              <br>
+              <input style="padding: 8px 8px; color: white; background-color: #747578; border: none; border-radius: 5px;" type="submit" value="Submit">
+          </form>
+        </div>
+        <br>
+        <!--END Q1-->
+        <!--START Q2-->
+        <div style="border: 1px solid grey; padding: 5px 10px 5px 10px; border-radius: 25px; background-color: #EEF0F5;">
+          <!--TO DO: edit the question text. -->
+          <h3>Question 2: What Region was the bucket created in, and why was it created in this Region?</h3>
+          <form method="POST" action="https://803ohk16ee.execute-api.us-east-1.amazonaws.com/RecordAnswers">
+              <!--TO DO: increment the qnum value to match the question number. Do not change type or name.-->
+              <input type="hidden" name="qnum" value="2">
+              <!--TO DO: edit the multiple choice text. Do not change the value or name values.-->
+              <input type="radio" id="b1" name="answer" value="A">
+                  <label for="b1">It was created in the us-east-1 AWS Region, because that is always the default AWS Region for every AWS CLI client unless you specify a different AWS Region when running the command.
+                  </label><br>
+              <input type="radio" id="b2" name="answer" value="B">
+                  <label for="b2">It was created in the AWS Region in which the CloudFormation create-stack command was run.
+                  </label><br>
+              <input type="radio" id="b3" name="answer" value="C">
+                  <label for="b3">It was created in the ap-northeast-1 AWS Region because that was set as the default region in the AWS CLI client on the Lab IDE.
+                  </label><br>
+              <input type="radio" id="b4" name="answer" value="D">
+                  <label for="b4">It was created in the eu-west-2 AWS Region because that was set as the default region in the AWS CLI client on the Lab IDE.
+                  </label><br>
+              <br>
+              <input style="padding: 8px 8px; color: white; background-color: #747578; border: none; border-radius: 5px;" type="submit" value="Submit">
+          </form>
+        </div>
+        <br>
+        <!--END Q2-->
+        <!--START Q3-->
+        <div style="border: 1px solid grey; padding: 5px 10px 5px 10px; border-radius: 25px; background-color: #EEF0F5;">
+          <!--TO DO: edit the question text. -->
+          <h3>Question 3: To define an S3 bucket, how many lines of code did you need to enter in the `Resources:` section of the template file?</h3>
+          <form method="POST" action="https://803ohk16ee.execute-api.us-east-1.amazonaws.com/RecordAnswers">
+              <!--TO DO: increment the qnum value to match the question number. Do not change type or name.-->
+              <input type="hidden" name="qnum" value="3">
+              <!--TO DO: edit the multiple choice text. Do not change the value or name values.-->
+              <input type="radio" id="c1" name="answer" value="A">
+                  <label for="c1">2 lines
+                  </label><br>
+              <input type="radio" id="c2" name="answer" value="B">
+                  <label for="c2">3 lines
+                  </label><br>
+              <input type="radio" id="c3" name="answer" value="C">
+                  <label for="c3">4 lines
+                  </label><br>
+              <input type="radio" id="c4" name="answer" value="D">
+                  <label for="c4">5 lines
+                  </label><br>
+              <br>
+              <input style="padding: 8px 8px; color: white; background-color: #747578; border: none; border-radius: 5px;" type="submit" value="Submit">
+          </form>
+        </div>
+        <br>
+        <!--END Q3-->
+        <!--START Q4-->
+        <div style="border: 1px solid grey; padding: 5px 10px 5px 10px; border-radius: 25px; background-color: #EEF0F5;">
+          <!--TO DO: edit the question text. -->
+          <h3>Question 4: Go to the Parameters tab of the update-cafe-app stack. What value do you see for the LatestAmiId? </h3>
+          <form method="POST" action="https://803ohk16ee.execute-api.us-east-1.amazonaws.com/RecordAnswers">
+              <!--TO DO: increment the qnum value to match the question number. Do not change type or name.-->
+              <input type="hidden" name="qnum" value="4">
+              <!--TO DO: edit the multiple choice text. Do not change the value or name values.-->
+              <input type="radio" id="d1" name="answer" value="A">
+                  <label for="d1">/aws/service/ami-windows-latest
+                  </label><br>
+              <input type="radio" id="d2" name="answer" value="B">
+                  <label for="d2">/aws/service/ami-amazon-linux-latest/amzn-ami-minimal-hvm-x86_64-ebs
+                  </label><br>
+              <input type="radio" id="d3" name="answer" value="C">
+                  <label for="d3">The value is blank
+                  </label><br>
+              <input type="radio" id="d4" name="answer" value="D">
+                  <label for="d4">/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-gp2
+                  </label><br>
+              <br>
+              <input style="padding: 8px 8px; color: white; background-color: #747578; border: none; border-radius: 5px;" type="submit" value="Submit">
+          </form>
+        </div>
+        <br>
+        <!--END Q4-->
+        <!--START Q5-->
+        <div style="border: 1px solid grey; padding: 5px 10px 5px 10px; border-radius: 25px; background-color: #EEF0F5;">
+          <!--TO DO: edit the question text. -->
+          <h3>Question 5: Go to the Stack info tab of the update-cafe-app stack. What is the Amazon Resource Name (ARN) of the IAM role that grants the permissions to create and update the update-cafe-app stack? </h3>
+          <form method="POST" action="https://803ohk16ee.execute-api.us-east-1.amazonaws.com/RecordAnswers">
+              <!--TO DO: increment the qnum value to match the question number. Do not change type or name.-->
+              <input type="hidden" name="qnum" value="5">
+              <!--TO DO: edit the multiple choice text. Do not change the value or name values.-->
+              <input type="radio" id="e1" name="answer" value="A">
+                  <label for="e1">CustomCFnRole
+                  </label><br>
+              <input type="radio" id="e2" name="answer" value="B">
+                  <label for="e2">MyCloudFormationRole
+                  </label><br>
+              <input type="radio" id="e3" name="answer" value="C">
+                  <label for="e3">AWSCloudFormationReadOnlyAccess
+                  </label><br>
+              <input type="radio" id="e4" name="answer" value="D">
+                  <label for="e4">AWSCloudFormationFullAccess
+                  </label><br>
+              <br>
+              <input style="padding: 8px 8px; color: white; background-color: #747578; border: none; border-radius: 5px;" type="submit" value="Submit">
+          </form>
+        </div>
+        <br>
+        <!--END Q5-->
+        <!--START Q6-->
+        <div style="border: 1px solid grey; padding: 5px 10px 5px 10px; border-radius: 25px; background-color: #EEF0F5;">
+          <!--TO DO: edit the question text. -->
+          <h3>Question 6: In the AWS Management Console, navigate to the CodeCommit repository where your AWS CloudFormation templates are stored. Choose Commits and in the Commits list, open one of the commits by choosing its commit ID. What you do observe?</h3>
+          <form method="POST" action="https://803ohk16ee.execute-api.us-east-1.amazonaws.com/RecordAnswers">
+              <!--TO DO: increment the qnum value to match the question number. Do not change type or name.-->
+              <input type="hidden" name="qnum" value="6">
+              <!--TO DO: edit the multiple choice text. Do not change the value or name values.-->
+              <input type="radio" id="f1" name="answer" value="A">
+                  <label for="f1">A listing of the files affected by the commit.
+                  </label><br>
+              <input type="radio" id="f2" name="answer" value="B">
+                  <label for="f2">The timestamp of when the commit was made and by whom.
+                  </label><br>
+              <input type="radio" id="f3" name="answer" value="C">
+                  <label for="f3">Details including what lines of which files were changed as part of the commit and what the lines now contain.
+                  </label><br>
+              <input type="radio" id="f4" name="answer" value="D">
+                  <label for="f4">I did not have permission to view the commit details.
+                  </label><br>
+              <br>
+              <input style="padding: 8px 8px; color: white; background-color: #747578; border: none; border-radius: 5px;" type="submit" value="Submit">
+          </form>
+        </div>
+        <br>
+        <!--END Q6-->
+    </div>
+  </body>
+</html>

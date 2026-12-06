@@ -1,0 +1,478 @@
+# AID-GEN-VscodeInBrowserAMZN-9ba4c
+Description: Create a VSCode code-server instance with an Amazon CloudFront distribution.
+
+################
+Parameters:
+################
+  HomeFolder:
+    Description: The home folder in the VSCodeInstance
+    Type: String
+    Default: /home/ec2-user/environment
+  
+  InstanceType:
+    Description: EC2 instance type
+    Type: String
+    Default: t3.medium
+  
+  InstanceVolumeSize:
+    Description: The volume size in GB
+    Type: Number
+    Default: 30
+
+  LatestAmiId:
+    Description: Latest EC2 Amazon Linux 2023 AMI from Systems Manager Parameter Store
+    Type: 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>'
+    Default: '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64'
+
+  WaitForSuccessTimeout:
+    Description: The number of seconds SSM should wait for the "VSCodeInstanceSSMAssociation" association status to show "Success" before proceeding with the stack execution. Adjust this value based on complexity of your SSM Document. Be sure to test it.
+    Type: Number
+    Default: 360
+  
+################
+Mappings:
+################
+  Subnets:
+    VPC:
+      CIDR: 10.0.0.0/16
+    PublicOne:
+      CIDR: 10.0.1.0/24
+    PublicTwo:
+      CIDR: 10.0.2.0/24
+  
+  # Allow HTTP access only from CloudFront
+  AWSRegions2PrefixListID:
+    ap-northeast-1:
+      PrefixList: pl-58a04531
+    ap-northeast-2:
+      PrefixList: pl-22a6434b
+    ap-northeast-3:
+      PrefixList: pl-31a14458
+    ap-south-1:
+      PrefixList: pl-9aa247f3
+    ap-southeast-1:
+      PrefixList: pl-31a34658
+    ap-southeast-2:
+      PrefixList: pl-b8a742d1
+    ca-central-1:
+      PrefixList: pl-38a64351
+    eu-central-1:
+      PrefixList: pl-a3a144ca
+    eu-north-1:
+      PrefixList: pl-fab65393
+    eu-west-1:
+      PrefixList: pl-4fa04526
+    eu-west-2:
+      PrefixList: pl-93a247fa
+    eu-west-3:
+      PrefixList: pl-75b1541c
+    sa-east-1:
+      PrefixList: pl-5da64334
+    us-east-1:
+      PrefixList: pl-3b927c52
+    us-east-2:
+      PrefixList: pl-b6a144df
+    us-west-1:
+      PrefixList: pl-4ea04527
+    us-west-2:
+      PrefixList: pl-82a045eb
+
+################
+Resources:
+################
+  # IMPORTANT: Uncomment to enable the UniversalEnforcer for labs that are not preconfigured to use it. 
+  # More information: https://armory.awstc.com/cloudformation/general/universal-enforcer/
+  #LabEnforcer:
+  #  Type: AWS::CloudFormation::Stack
+  #  Properties:
+  #    TemplateURL: 
+  #      Fn::Sub: https://${AWS::Region}-tcprod.s3.${AWS::Region}.amazonaws.com/courses/aws-tc-labenforcer/LabEnforcer.yml      
+  #    Parameters:  
+  #      AllowedRegions: 
+  #        Ref: AWS::Region # or comma separated list of regions. ex: "us-east-1,us-west-2"
+  
+  ## EC2 instance that will have VS Code installed
+  VSCodeInstanceEC2Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      BlockDeviceMappings:
+        - Ebs:
+            VolumeSize: !Ref InstanceVolumeSize
+            VolumeType: gp3
+            DeleteOnTermination: true
+            Encrypted: true
+          DeviceName: /dev/xvda
+      Monitoring: true
+      SubnetId: !Ref PublicSubnetOne
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      SecurityGroupIds:
+        - !Ref VSCodeSecurityGroup
+      IamInstanceProfile: !Ref VSCodeInstanceProfile
+      Tags:
+      - Key: SSMBootstrap
+        Value: True
+      - Key: Name
+        Value: "Lab IDE"
+
+  VSec2ElasticIP:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+
+  ## IAM Role for the VSCode Instance
+  VSCodeInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref VSCodeInstanceRole
+  
+  VSCodeInstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - ec2.amazonaws.com
+                - ssm.amazonaws.com
+            Action:
+              - 'sts:AssumeRole'
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+        - arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+        # Add more permissions as required 
+
+  ## VS Code Instance creation Automation
+  # Go to SSM > Node Management > Run Command > Commands or Command history > Command ID, to view bootstrapping output/debugging. 
+  VSCodeInstanceSSMDoc:
+    Type: AWS::SSM::Document
+    Properties:
+      DocumentType: Command
+      Content:
+        schemaVersion: '2.2'
+        description: Bootstrap VSCode code-server instance
+        parameters:
+          nodeVersion:
+            type: String
+            default: nodejs20
+            allowedValues:
+              - nodejs
+              - nodejs20
+        mainSteps:
+          - action: aws:runShellScript
+            name: InstallGit
+            inputs:
+              onFailure: exit
+              runCommand:
+                - yum install -y git
+                - sudo -u ec2-user git config --global user.email "student@example.com"
+                - sudo -u ec2-user git config --global user.name "Student"
+                - sudo -u ec2-user git config --global init.defaultBranch "main"
+                - sudo -u ec2-user git config --global credential.helper 'cache --timeout=3600'
+                - git --version
+          - action: aws:runShellScript
+            name: InstallNode
+            inputs:
+              onFailure: exit
+              runCommand:  # More info: https://github.com/amazonlinux/amazon-linux-2023/issues/549#issuecomment-2130785793
+                - yum install -y {{ nodeVersion }}
+                - if [ "{{ nodeVersion }}" == "nodejs20" ]; then
+                -   alternatives --install /usr/bin/node node /usr/bin/node-20 1
+                -   alternatives --install /usr/bin/npm npm /usr/bin/npm-20 1
+                -   alternatives --install /usr/bin/npx npx /usr/bin/npx-20 1
+                - fi
+          - action: aws:runShellScript
+            name: InstallPython
+            inputs:
+              onFailure: exit
+              runCommand:
+                - yum install -y python3.11 python3.11-pip
+                - yum install -y httpd php php-mysqlnd php-fpm php-json php-gd
+                - alternatives --install /usr/local/bin/python3 python3 /usr/bin/python3.11 1
+                - alternatives --install /usr/local/bin/pip3 pip3 /usr/bin/pip3.11 1
+                - pip3 install boto3
+                - pip3 install git-remote-codecommit
+          - action: aws:runShellScript
+            name: UpdateProfile
+            inputs:
+              onFailure: exit
+              runCommand:
+                - '#!/bin/bash'
+                - 'exec 2>&1'
+                - echo LANG=en_US.utf-8 >> /etc/environment
+                - echo LC_ALL=en_US.UTF-8 >> /etc/environment
+                - echo 'PATH=$PATH:/home/ec2-user/.local/bin' >> /home/ec2-user/.bashrc
+                - echo 'export PATH' >> /home/ec2-user/.bashrc
+                - !Sub sudo -u ec2-user aws configure set region ${AWS::Region}
+                - !Sub echo 'export AWS_ACCOUNTID=${AWS::AccountId}' >> /home/ec2-user/.bashrc
+                - echo 'export NEXT_TELEMETRY_DISABLED=1' >> /home/ec2-user/.bashrc
+          - action: aws:runShellScript
+            name: ConfigureCodeServer
+            inputs:
+              onFailure: exit
+              runCommand:
+                - '#!/bin/bash'
+                - 'exec 2>&1'
+                - !Sub |
+                  mkdir -p ${HomeFolder} && chown ec2-user:ec2-user ${HomeFolder}
+                - export HOME=/home/ec2-user
+                - yum install -y nginx
+                # Update and test the version regularly https://github.com/coder/code-server/releases/
+                - curl -fsSL https://code-server.dev/install.sh | sudo -u ec2-user sh -s -- --version 4.95.3
+                - systemctl enable --now code-server@ec2-user
+                - systemctl enable --now nginx
+                - !Sub |
+                  tee /etc/nginx/conf.d/codeserver.conf <<EOF
+                  server {
+                      listen 80;
+                      listen [::]:80;
+                      server_name *.cloudfront.net;
+                      location / {
+                        proxy_pass http://localhost:8080/;
+                        proxy_set_header Host \$host;
+                        proxy_set_header Upgrade \$http_upgrade;
+                        proxy_set_header Connection upgrade;
+                        proxy_set_header Accept-Encoding gzip;
+                      }
+                  }
+                  EOF
+                - until [ -f /home/ec2-user/.config/code-server/config.yaml ] ; do sleep 1 ; echo waiting for config ; done
+                - !Sub |
+                  PASSWORD=$(echo '${AWS::StackId}' | cut -d'/' -f3 | cut -d'-' -f1 | cut -c1-8)
+                  tee /home/ec2-user/.config/code-server/config.yaml <<EOF
+                  cert: false
+                  auth: password
+                  password: $PASSWORD
+                  EOF
+                - sudo -u ec2-user --login mkdir -p /home/ec2-user/.local/share/code-server/User/
+                - sudo -u ec2-user --login touch /home/ec2-user/.local/share/code-server/User/settings.json
+                - !Sub |
+                  tee /home/ec2-user/.local/share/code-server/User/settings.json <<EOF
+                  {
+                    "extensions.autoUpdate": false,
+                    "extensions.autoCheckUpdates": false,
+                    "terminal.integrated.cwd": "${HomeFolder}",
+                    "telemetry.telemetryLevel": "off",
+                    "security.workspace.trust.startupPrompt": "never",
+                    "security.workspace.trust.enabled": false,
+                    "security.workspace.trust.banner": "never",
+                    "security.workspace.trust.emptyWindow": false,
+                    "workbench.startupEditor": "none", 
+                    "[python]": {
+                      "editor.defaultFormatter": "ms-python.black-formatter",
+                      "editor.formatOnSave": true
+                    },
+                    "auto-run-command.rules": [
+                      {
+                        "command": "workbench.action.terminal.new"
+                      }
+                    ]
+                  }
+                  EOF
+                - systemctl restart code-server@ec2-user
+                - systemctl restart nginx
+                ## Install additional code-server extensions here
+                - sudo -u ec2-user --login code-server --install-extension synedra.auto-run-command --force  # useful to open terminal
+                # - sudo -u ec2-user --login code-server --install-extension AmazonWebServices.amazon-q-vscode@1.25.0 --force
+                # - sudo -u ec2-user --login code-server --install-extension ms-python.python@2024.14.1 --force
+
+          - action: aws:runShellScript
+            name: GetLabFiles
+            inputs:
+              onFailure: exit
+              runCommand:
+                # Clone Git Repo or Zip file to home directory.
+                - !Sub |
+                  #!/bin/bash
+                  exec 2>&1
+                  set -e
+                  # If the lab environment requires source files, set the "source_url" variable to a non-empty, valid URL.
+                  # For example, source_url="https://${AWS::Region}-tcdev.s3.amazonaws.com/<%KAIZEN_S3_LAB_PREFIX%>/scripts/fileName.zip"
+                  # Supported URL formats include:
+                  #  - HTTPS zip files: https://example.com/file.zip
+                  #  - S3 zip files: s3://bucket-name/file.zip
+                  #  - Git repositories: https://example.com/repo.git
+                  # Using Kaizen: You can utilize the "Storing Zip Files" feature. 
+                  # For more information, visit: https://w.amazon.com/bin/view/AWS_Training_and_Certification/Curriculum/Engineering/LabDevelopment/Lab-Development-Processes/Update-CloudFormation-Template-Outline/Using-Objects/#HStoringZipFiles
+                  
+                  source_url="" 
+                  if [[ -z "$source_url" ]]; then
+                    echo "No source URL provided, skipping this action."
+                  elif [[ $source_url == http*\.zip ]]; then
+                    curl -L "$source_url" -o /tmp/repo.zip
+                    unzip /tmp/repo.zip -d "${HomeFolder}"
+                    rm -rf /tmp/repo.zip
+                    echo "Copied lab files from: $source_url."
+                  elif [[ $source_url == s3://*\.zip ]]; then
+                    aws s3 cp "$source_url" /tmp/repo.zip
+                    unzip /tmp/repo.zip -d "${HomeFolder}"
+                    rm -rf /tmp/repo.zip
+                    echo "Copied lab files from s3: $source_url."
+                  elif [[ $source_url == *\.git ]]; then
+                    git clone "$source_url" "${HomeFolder}"
+                    echo "Cloned Git repository: $source_url."
+                  else
+                    echo "Invalid repository source specified: $source_url"
+                    exit 1
+                  fi
+                  chown -R ec2-user:ec2-user "${HomeFolder}"
+
+  VSCodeInstanceSSMAssociation:
+    Type: AWS::SSM::Association
+    Properties:
+      Name: !Ref VSCodeInstanceSSMDoc
+      Targets:
+        - Key: tag:SSMBootstrap
+          Values: [True]
+      WaitForSuccessTimeoutSeconds: !Ref WaitForSuccessTimeout
+
+  ElasticIPAssociation:
+      Type: AWS::EC2::EIPAssociation
+      Properties:
+        AllocationId: !GetAtt VSec2ElasticIP.AllocationId
+        InstanceId: !Ref VSCodeInstanceEC2Instance
+
+  ## VPC Resources
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !FindInMap [Subnets, VPC, CIDR]
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: "IDE VPC"
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+  
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref VPC
+      InternetGatewayId: !Ref InternetGateway
+  
+  PublicSubnetOne:
+    Type: AWS::EC2::Subnet
+    Properties:
+      CidrBlock: !FindInMap [Subnets, PublicOne, CIDR]
+      VpcId: !Ref VPC
+      MapPublicIpOnLaunch: true
+      AvailabilityZone: !Select [0, !GetAZs '']
+      Tags:
+      - Key: Name
+        Value: "IDE Public Subnet One"
+  
+  PublicOneRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref VPC
+  
+  PublicOneRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicOneRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+  
+  PublicOneRouteTableAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicOneRouteTable
+      SubnetId: !Ref PublicSubnetOne
+  
+  VSCodeSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: Lab IDE SG
+      GroupDescription: SG for Developer Machine - only allow CloudFront ingress
+      SecurityGroupIngress:
+        - Description: Allow HTTP from com.amazonaws.global.cloudfront.origin-facing
+          IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourcePrefixListId:  !FindInMap [AWSRegions2PrefixListID, !Ref 'AWS::Region', PrefixList]
+      SecurityGroupEgress:
+        - Description: Allow all outbound traffic
+          IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+      VpcId: !Ref VPC
+  
+  ## CloudFront Resources
+  VSCodeCloudFrontDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: True
+        HttpVersion: http2
+        DefaultCacheBehavior:
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+            - PUT
+            - PATCH
+            - POST
+            - DELETE
+          CachePolicyId: "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"       # Managed-CachingDisabled
+          OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3 # Managed-AllViewer - see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-origin-request-policies.html#:~:text=When%20using%20AWS,47e4%2Db989%2D5492eafa07d3
+          TargetOriginId: !Sub CloudFront-${AWS::AccountId}
+          ViewerProtocolPolicy: allow-all
+        Origins:
+          - DomainName: !If 
+              - IsUsEast1Region
+              - !Sub
+                - 'ec2-${EIP}.compute-1.amazonaws.com'
+                - EIP: !Join ['-', !Split ['.', !Ref VSec2ElasticIP]]
+              - !Sub
+                - 'ec2-${EIP}.${AWS::Region}.compute.amazonaws.com'
+                - EIP: !Join ['-', !Split ['.', !Ref VSec2ElasticIP]]
+
+            Id: !Sub CloudFront-${AWS::AccountId}
+            CustomOriginConfig:
+              OriginProtocolPolicy: http-only
+
+Conditions:
+  IsUsEast1Region:
+    Fn::Equals:
+      - Ref: "AWS::Region"
+      - "us-east-1"
+
+################
+Outputs:
+################
+  
+  LabWorkspaceURL:
+    Description: Lab Workspace URL
+    Value: !Sub https://${VSCodeCloudFrontDistribution.DomainName}/?folder=${HomeFolder} 
+  
+  LabWorkspacePassword:
+    Description: LabWorkspace Password
+    #Value: !Sub ${LabFusionGenerateRandomAlphaNumericPassword.Outputs.RandomAlphaNumber}
+    Value: !Select [0, !Split ["-", !Select [2, !Split ["/", !Ref "AWS::StackId"]]]]
+
+  RoleArn:
+    Description: ARN of the VSCode Instance Role
+    Value: !GetAtt VSCodeInstanceRole.Arn
+    
+  IDEVpcId:
+    Description: "IDE VPC ID"
+    Value: !Ref VPC
+
+  IDEPublicSubnetOne:
+    Description: "IDE Public Subnet One"
+    Value: !Ref PublicSubnetOne
+
+  IDEPublicOneRouteTable:
+    Description: "Public One Route table"
+    Value: !Ref PublicOneRouteTable
+  IDEIP:
+    Description: "IDE IP"
+    Value: !Ref VSec2ElasticIP
+  IDESecurityGroup:
+    Description: "IDE Security Group"
+    Value: !Ref VSCodeSecurityGroup

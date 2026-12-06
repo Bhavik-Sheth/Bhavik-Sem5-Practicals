@@ -1,0 +1,246 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "BLDR_1.0"
+Parameters:
+
+  VpcCIDR:
+    Default: 10.16.0.0/16
+    Description: "CIDR for the VPC"
+    Type: String
+    AllowedValues:
+      - 10.16.0.0/16
+
+  SubnetCIDR:
+    Default: 10.16.10.0/24
+    Description: "CIDR for the public subnet"
+    Type: String
+    AllowedValues:
+      - 10.16.10.0/24
+
+  LabUserId:
+    Default: arn:aws:sts::012345678901:assumed-role/vocareum-role/username
+    Description: "session user ARN"
+    Type: String
+
+  Cloud9ImageId:
+    Type: String
+    Description: The AMI alias of the image to use with Cloud9.
+    Default: amazonlinux-2023-x86_64
+    AllowedValues:
+      - amazonlinux-2023-x86_64
+
+  KeyName:
+    Description: Amazon EC2 Key Pair
+    Type: "AWS::EC2::KeyPair::KeyName"
+
+Resources:
+
+  VPC:
+    Type: "AWS::EC2::VPC"
+    Properties:
+      CidrBlock: !Ref VpcCIDR
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+       - Key: Name
+         Value: "Cloud9 VPC"
+
+  Subnet:
+    Type: "AWS::EC2::Subnet"
+    Properties:
+     VpcId: !Ref VPC
+     AvailabilityZone:
+      Fn::Select:
+      - 0
+      - Fn::GetAZs: ''
+     CidrBlock: !Ref SubnetCIDR
+     MapPublicIpOnLaunch: true
+     Tags:
+      - Key: Name
+        Value: "Cloud9 subnet"
+
+  IGW:
+    Type: "AWS::EC2::InternetGateway"
+    DependsOn: VPC
+
+  AttachGateway:
+    Type: "AWS::EC2::VPCGatewayAttachment"
+    DependsOn:
+      - VPC
+      - IGW
+    Properties:
+     VpcId: !Ref VPC
+     InternetGatewayId: !Ref IGW
+
+  EC2Route:
+    Type: "AWS::EC2::RouteTable"
+    DependsOn:
+      - VPC
+      - AttachGateway
+    Properties:
+      VpcId: !Ref VPC
+
+  RouteOut:
+    Type: "AWS::EC2::Route"
+    DependsOn:
+      - EC2Route
+      - AttachGateway
+    Properties:
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref IGW
+      RouteTableId: !Ref EC2Route
+
+  SubnetRouteAssociate:
+    Type: "AWS::EC2::SubnetRouteTableAssociation"
+    DependsOn:
+      - EC2Route
+      - Subnet
+    Properties:
+      RouteTableId: !Ref EC2Route
+      SubnetId: !Ref Subnet
+
+  Cloud9:
+    Type: "AWS::Cloud9::EnvironmentEC2"
+    Properties:
+      ImageId: !Ref Cloud9ImageId
+      InstanceType: t2.micro
+      SubnetId: !Ref Subnet
+      OwnerArn: !Ref LabUserId
+      Name: "Cloud9 Instance"
+
+  IdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Properties:
+      AllowUnauthenticatedIdentities: false
+      IdentityPoolName: bird_app_id_pool
+
+  BirdAppStudentPolicy:
+    Type: "AWS::IAM::ManagedPolicy"
+    Properties:
+      ManagedPolicyName: "bird-app-student-policy"
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Action:
+              - "dynamodb:GetItem"
+              - "dynamodb:PutItem"
+              - "dynamodb:Query"
+              - "dynamodb:Scan"
+            Resource: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/BirdSightings"
+
+  StudentAppRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "bird-app-student-role"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Action: sts:AssumeRoleWithWebIdentity
+            Effect: Allow
+            Principal:
+              Federated: cognito-identity.amazonaws.com
+            Condition:
+              StringEquals:
+                "cognito-identity.amazonaws.com:aud": !Ref IdentityPool
+              ForAnyValue:StringLike:
+                cognito-identity.amazonaws.com:amr:
+                  - authenticated
+      ManagedPolicyArns:
+        - !Ref BirdAppStudentPolicy
+
+
+
+# Add bird_app_id_poolUnauth_Role
+  CognitoUnauthRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "bird_app_id_poolUnauth_Role"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Action: sts:AssumeRoleWithWebIdentity
+            Effect: Allow
+            Principal:
+              Federated: cognito-identity.amazonaws.com
+            Condition:
+              StringEquals:
+                "cognito-identity.amazonaws.com:aud": !Ref IdentityPool
+              ForAnyValue:StringLike:
+                cognito-identity.amazonaws.com:amr:
+                  - unauthenticated
+      Policies:
+        - PolicyName: bird_app_id_poolUnauth_Policy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "mobileanalytics:PutEvents"
+                  - "cognito-sync:*"
+                Resource: "*"
+
+  IdentityPoolRoleAtt:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Properties:
+      IdentityPoolId: !Ref IdentityPool
+      Roles:
+        "authenticated": !GetAtt StudentAppRole.Arn
+        "unauthenticated": !GetAtt CognitoUnauthRole.Arn
+
+
+  myDynamoDBTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+        -
+          AttributeName: "student"
+          AttributeType: "S"
+      KeySchema:
+        -
+          AttributeName: "student"
+          KeyType: "HASH"
+      ProvisionedThroughput:
+        ReadCapacityUnits: "1"
+        WriteCapacityUnits: "1"
+      TableName: "BirdSightings"
+
+  S3Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        IgnorePublicAcls: false
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: error.html
+
+
+  BirdAppOAI:
+    Type: AWS::CloudFront::CloudFrontOriginAccessIdentity
+    Properties:
+      CloudFrontOriginAccessIdentityConfig:
+        Comment: 'access-identity-birds-website'
+
+
+  S3BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref S3Bucket
+      PolicyDocument:
+        Statement:
+          Action:
+            - s3:GetObject
+          Effect: Allow
+          Principal:
+            AWS: !Sub "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity ${BirdAppOAI}"
+          Resource:
+            - !Sub "arn:aws:s3:::${S3Bucket}/*"
+            - !Sub "arn:aws:s3:::${S3Bucket}"
+
+Outputs:
+   Cloud9url:
+    Description: This is the direct URL to use to access your Cloud9 instance
+    Value: !Sub https://${AWS::Region}.console.aws.amazon.com/cloud9/ide/${Cloud9}
+

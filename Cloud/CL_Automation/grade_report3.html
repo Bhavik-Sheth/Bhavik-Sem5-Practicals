@@ -1,0 +1,1541 @@
+
+
+
+<!DOCTYPE html>
+<script type="text/javascript">
+    var vocdomain = document.domain.split('.').slice(-2).join('.');
+    document.domain = vocdomain;
+</script>
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <title>Labs - Vocareum</title>
+        <meta name="description" content=""/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes"/>
+        <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+        <meta http-equiv="Pragma" content="no-cache"/>
+        <meta http-equiv="Expires" content="0"/>
+        <!-- imported -->
+        <!--basic styles-->
+        <link href="../shared/ace/assets/css/bootstrap.min.css" rel="stylesheet"/>
+        <link href="../shared/ace/assets/css/bootstrap-responsive.min.css" rel="stylesheet"/>
+        <link rel="stylesheet" href="../shared/ace/assets/css/font-awesome.min.css"/>
+        <link rel="stylesheet" type="text/css" href="../shared/ace/b5/ico/bootstrap-icons-1.11.3/bootstrap-icons.css">
+        <!--[if IE 7]>
+        <link rel="stylesheet" href="../shared/ace/assets/css/font-awesome-ie7.min.css"/>
+        <![endif]-->
+        <!--page specific plugin styles-->
+        <link rel="stylesheet" href="../shared/ace/assets/js/jquery-ui-1.14.1/jquery-ui.min.css"/>
+        <link rel="stylesheet" href="../shared/ace/assets/css/jquery.gritter.css"/>
+        <link rel="stylesheet" href="../shared/ace/assets/css/colorbox.css"/>
+        <!--fonts-->
+        <link rel="stylesheet" href="../shared/ace/assets/css/ace-fonts.css"/>
+        <!--ace styles-->
+        <link rel="stylesheet" href="../shared/ace/assets/css/chosen.css"/>
+        <link rel="stylesheet" href="../shared/ace/assets/css/uncompressed2/ace.css"/>
+        <link rel="stylesheet" href="../shared/ace/assets/css/ace-responsive.min.css"/>
+        <link rel="stylesheet" href="../shared/ace/assets/css/ace-skins.min.css"/>
+        <link rel="stylesheet" href="../shared/ace/assets/css/datepicker.css"/>
+        <link rel="stylesheet" href="../shared/ace/assets/css/jsPanel.css"/>
+        <!--[if lte IE 8]>
+        <link rel="stylesheet" href="../shared/ace/assets/css/ace-ie.min.css"/>
+        <![endif]-->
+        <!-- Vocareum styles -->
+        <link rel="stylesheet" href="../main/vocareum.css?v=1791398476"/>
+                <script src="../main/localStorage.js"></script>
+        <!-- js start -->
+        <!-- jquery start -->
+        <script type="text/javascript" src="../shared/ace/assets/js/jquery-3.7.1.min.js"></script>
+        <script type="text/javascript">
+            // jQuery 3 throws "unrecognized expression: #" on $("#"). Bootstrap 2's dropdown/tab
+            // data-api derives its selector from href and passes a bare "#" into $(). Treat "#" as
+            // an empty selection (pre-3.0 behavior; the same guard Bootstrap shipped in 3.4).
+            (function ($) {
+                let rawInit = $.fn.init;
+                $.fn.init = function (selector) {
+                    if (selector === "#") { arguments[0] = ""; }
+                    return rawInit.apply(this, arguments);
+                };
+                $.fn.init.prototype = rawInit.prototype;
+            })(jQuery);
+        </script>
+        <script src="../shared/ace/assets/js/jquery-ui-1.14.1/jquery-ui.min.js"></script>
+        <script src="../shared/ace/assets/js/jquery.ui.touch-punch.min.js"></script>
+        <script src="../shared/ace/assets/js/jquery.easy-pie-chart.min.js"></script>
+        <script src="../shared/ace/assets/js/fuelux/fuelux.wizard.min.js"></script>
+        <script src="../shared/ace/assets/js/jquery.jspanel.js"></script>
+        <!-- jquery end -->
+        <!-- js end -->
+        <script src="../shared/ace/assets/js/bootstrap.min.js"></script>
+        <script src="../shared/ace/assets/js/uncompressed2/ace.js"></script>
+        <script src="../shared/ace/assets/js/ace-extra.min.js"></script>
+        <script src="../shared/ace/assets/js/bootbox.min.js"></script>
+        <script src="../shared/ace/assets/js/jquery.autosize-min.js"></script>
+        <script src="../shared/ace/assets/js/chosen.jquery.min.js"></script>
+        <script src="../shared/ace/assets/js/date-time/bootstrap-datepicker.min.js"></script>
+        <script src="../shared/ace/assets/js/bootstrap-tag.min.js"></script>
+        <script src="../shared/ace/assets/js/jquery-validation-1.22.1/jquery.validate.min.js"></script>
+        <script src="../shared/ace/assets/js/jquery-validation-1.22.1/additional-methods.min.js"></script>
+        <script src="../shared/ace/assets/js/jquery-tmpl/jquery.tmpl.min.js"></script>
+        <script src="../shared/ace/assets/js/jquery.cookie.js"></script>
+        <!-- Golden Layout Dependencies -->
+        <script src="../shared/golden-layout/js/goldenlayout.js?v=4" type="text/javascript"></script>
+        <link rel="stylesheet" href="../shared/golden-layout/css/goldenlayout-base.css?=1791398476" />
+        <link rel="stylesheet" href="../shared/golden-layout/css/goldenlayout-light-theme.css?=v1" />
+        <link rel="stylesheet" href="../shared/ace/assets/css/pseudoBS5.css?v=1" />
+
+
+        <!-- Load sitewide icons CSS from file: Flaticons UIcons -->
+        <!--
+            To use an icon, look up available icons "Flaticons UIcons
+            example: <i class="fi fi-sr-camera"></i>
+            The "rr" is regular-rounded. Replace with "br" for bold-rounded, and "sr" for solid-rounded
+        -->
+        <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css'>
+        <!-- <link type="text/css" href="../shared/flaticons/uicons-regular-rounded/css/uicons-regular-rounded.css" rel="stylesheet"> -->
+        <link type="text/css" href="../shared/flaticons/uicons-bold-rounded/css/uicons-bold-rounded.css" rel="stylesheet">
+        <link type="text/css" href="../shared/flaticons/uicons-solid-rounded/css/uicons-solid-rounded.css" rel="stylesheet">
+
+        <!-- Vocareum JS Funcs -->
+        <script type="text/javascript" src="../util/jsfuncs.js?v=1791935355"></script>
+
+        <script type="text/javascript">
+            // For Product Fruits tours - redirects page after removing tour URL parameter if it exists
+            // This is to prevent clicking on an element with an href="#{}" from starting a tour
+            function tourSkippedRedirect() {
+                let urlObj = new URL(window.location.href);
+                let params = new URLSearchParams(urlObj.search);
+                if (params.has('tour')) {
+                    params.delete('tour');
+                    urlObj.search = params.toString();
+                    window.location.href = urlObj.toString();
+                }
+            }
+        </script>
+        
+        <style>
+            html,
+            body {
+                height: 100%;
+                font-size: 95%;
+                background-color: rgb(255, 255, 255) !important;
+            }
+
+            .vocbtn-round-corner {
+                border-radius: 3px !important;
+                margin: 0 5px 2px 0px !important;
+            }
+
+            #wrap {
+                min-height: 100%;
+                height: auto !important;
+                height: 100%;
+                /* Negative indent footer by it's height */
+                margin: 0 auto -30px;
+            }
+
+            /* Set the fixed height of the footer here */
+            #push,
+            #footer {
+                height: 30px;
+                position: fixed;
+            }
+
+            #footer {
+                background-color: #333;
+                color: #ccc;
+            }
+
+            /* Lastly, apply responsive CSS fixes as necessary */
+            @media (max-width: 767px) {
+                #footer {
+                    margin-left: -20px;
+                    margin-right: -20px;
+                    padding-left: 20px;
+                    padding-right: 20px;
+                }
+            }
+
+            /* one more CSS fixes as necessary */
+            @media (max-width: 979px) {
+                #page-content {
+                }
+            }
+
+
+            /* Custom page CSS
+            -------------------------------------------------- */
+            /* Not required for template or sticky footer method. */
+
+            #wrap > .container {
+                padding-top: 60px;
+            }
+
+            .container .credit {
+                margin: 20px 0;
+            }
+
+            code {
+                font-size: 80%;
+            }
+
+            .dropdown-menu > li > div:hover,
+            .dropdown-menu > li > div:focus {
+                color: #ffffff;
+                text-decoration: none;
+                background-color: #0081c2;
+                background-image: -moz-linear-gradient(top, #0088cc, #0077b3);
+                background-image: -webkit-gradient(linear, 0 0, 0 100%, from(#0088cc), to(#0077b3));
+                background-image: -webkit-linear-gradient(top, #0088cc, #0077b3);
+                background-image: -o-linear-gradient(top, #0088cc, #0077b3);
+                background-image: linear-gradient(to bottom, #0088cc, #0077b3);
+                background-repeat: repeat-x;
+                filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#ff0088cc', endColorstr='#ff0077b3', GradientType=0);
+            }
+
+            .dropdown-menu > li > div {
+                display: block;
+                padding: 3px 20px;
+                clear: both;
+                font-weight: normal;
+                line-height: 20px;
+                color: #333333;
+                white-space: nowrap;
+            }
+
+            .ace-nav > li > div {
+                position: relative;
+                color: #EEE;
+                display: block;
+                height: 100%;
+                padding: 0 8px !important;
+                background-color: transparent;
+            }
+
+            .ace-nav > li > div > [class*="icon-"] {
+                font-size: 16px;
+                color: #EEE;
+                display: inline-block;
+                width: 20px;
+                text-align: center;
+            }
+
+            .tree .tree-selected > [class*="icon-"]:first-child {
+                color: 0 !important;
+            }
+
+            #navbar-logo {
+                margin: -3px 0 -5px 5px;
+                padding-left:0;
+                padding-right:0;
+            }
+
+            /* accessibility contrast */
+            .alert-success > * > .icon-remove {
+                color: #155724;
+            }
+            .alert-warning > * > .icon-remove {
+                color: #856404;
+            }
+            .alert-error > * > .icon-remove {
+                color: #721c24;
+            }
+
+
+        </style>
+
+        <style>
+            .spinner-preview {
+                width: 100px;
+                height: 100px;
+                text-align: center;
+                margin-top: 60px;
+            }
+
+            .dropdown-preview {
+                margin: 0 5px;
+                display: inline-block;
+            }
+
+            .dropdown-preview > .dropdown-menu {
+                display: block;
+                position: static;
+                margin-bottom: 5px;
+            }
+
+            .btn-group > .btn,
+            .btn-group + .btn {
+                margin: 0 1px 0 0;
+                border-width: 1px !important;
+            }
+
+            /*
+            .alert {
+              color: black;
+            }
+            */
+
+            .alert-success {
+                color: #155724 !important;
+            }
+
+            .alert-error, .alert-danger {
+                color: #721c24 !important;
+            }
+
+            .alert-warning {
+                color: #856404 !important;
+            }
+
+            .chosen-container-single .chosen-default {
+                color: black;
+            }
+
+            .vocbtn-ac {
+                border-radius: 3px !important;
+                padding: 1px 12px !important;
+                margin: 0 8px 5px 0px !important;
+                min-width: 60px !important;
+                line-height: 30px !important;
+                border-width: 1px !important;
+            }
+
+            .vocbtn2 {
+                border-radius: 3px !important;
+                padding: 1px 8px !important;
+                margin: 0 8px 5px 0px !important;
+                margin: 0 0px 0 0px !important;
+                min-width: 40px !important;
+                line-height: 30px !important;
+                border-width: 1px !important;
+            }
+
+            .vocbtn-action {
+                background: none repeat scroll 0% 0% rgb(0, 109, 204) !important;
+                border-color: rgb(0, 109, 204) !important;
+            }
+
+            .vocbtn-action:hover, .vocbtn-primary:focus {
+                background: none repeat scroll 0% 0% rgb(0, 109, 204) !important;
+                border-color: rgb(0, 109, 204) !important;
+            }
+
+            .vocbtn-status {
+                background: #f5f5f5 !important;
+                text-shadow: 0 0 0 !important;
+                color: #2D3B45 !important;
+                border: 1px solid !important;
+                border-color: #C7CDD1 !important;
+            }
+
+            .vocbtn-status:hover, .vocbtn-default:focus {
+                background: #C7CDD1 !important;
+            }
+
+            .table-header {
+                background-color: #394B58 !important;
+            }
+
+            .tree .tree-item, .tree .tree-folder .tree-folder-header {
+                color: black;
+            }
+
+            .voc-link, .breadcrumb li a {
+                color: rgb(32, 57, 157);
+            }
+
+            .table thead tr {
+                color: #000 !important;
+            }
+
+            .breadcrumb li, .breadcrumb li .divider {
+                color: #000 !important;
+            }
+
+            .loadinggif {
+                display: block;
+                position: absolute;
+                flex: none;
+                top: 0;
+                margin-top: 45px;
+                padding-top: -45px;
+                left: 0;
+                z-index: 50;
+                width: 100vw;
+                height: 90vh;
+                background-color: #fff;
+                background-image: url("../shared/img/vocpacifier.gif");
+                background-size: 20%;
+                background-repeat: no-repeat;
+                background-position: center;
+            }
+
+            .nav-header {
+                color: black !important;
+            }
+
+            .nav-dropdown-section {
+                color: black !important;
+            }
+
+            .nav-section-header {
+                color: black;
+                background-color: #ecf2f7;
+            }
+
+            /* because bootstrap styling isn't expecting the
+                <section> element, I just copied all the CSS rules here
+            */
+            .dropdown-menu > section > li > a {
+                font-size: 13px;
+                padding-left: 11px;
+                padding-right: 11px;
+                padding-top: 3px;
+                padding-bottom: 3px;
+                margin-bottom: 1px;
+                margin-top: 1px;
+                text-decoration: none;
+                color: #333;
+                display: block;
+                line-height: 20px;
+                white-space: nowrap;
+            }
+            .dropdown-menu > section > li > a:hover {
+                background-color: transparent;
+            }
+
+            /* .navbar-inner {
+                background-color: #394b58 !important;
+            } */
+            .nav-logo {
+                width: 140px;
+                min-width: 140px;
+                float: left !important;
+                margin-top: 0.8rem;
+                margin-left: 0.7rem;
+                max-height: 21px;
+            }
+        </style>
+        <script>
+    // Function to handle the POST request
+    function postToUrl(href, token, additionalParams = {}) {
+        // Create a form element
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = href;
+
+        // Create hidden input elements for each data field - token and new session
+        var data = { vockey: token, newtab: true, ...additionalParams };
+        for (var key in data) {
+          // Create a new hidden input element
+          var hiddenField = document.createElement('input');
+          hiddenField.type = 'hidden';
+          hiddenField.name = key; // Set the name of the input
+          hiddenField.value = data[key]; //set the token passed
+          // Append the new input to the form
+          form.appendChild(hiddenField);
+        }
+
+        // Append the form to the body and submit it
+        document.body.appendChild(form);
+        //console.log("Calling submit for form");
+        form.submit();
+    }
+
+    function postToUrlInNewTab(href, token) {
+        // Create a form element
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = href;
+        form.setAttribute("target", "_blank");
+
+        // Create hidden input elements for each data field - token and new session
+        var data = { vockey: token, newtab: true };
+        for (var key in data) {
+          // Create a new hidden input element
+          var hiddenField = document.createElement('input');
+          hiddenField.type = 'hidden';
+          hiddenField.name = key; // Set the name of the input
+          hiddenField.value = data[key]; //set the token passed
+          // Append the new input to the form
+          form.appendChild(hiddenField);
+        }
+
+        // Append the form to the body and submit it
+        document.body.appendChild(form);
+        //console.log("Calling submit for form href: " + href + " and token : " + token);
+        form.submit();
+        form.remove();
+    }
+
+    function areCookiesEnabled() {
+        var cookieEnabled = false;
+        
+        if (!cookieEnabled) {
+            document.cookie = "voctestcookie=1;path=/;SameSite=None;Secure";
+            cookieEnabled = document.cookie.indexOf("voctestcookie") !== -1;
+        }
+
+        // Delete the test cookie
+        if (cookieEnabled) {
+            document.cookie = "voctestcookie=;path=/;SameSite=None;Secure;expires=Thu, 01 Jan 1970 00:00:00 GMT";
+        }
+
+        //console.log("Cookies enabled: " + cookieEnabled);
+        return cookieEnabled;
+    }
+
+    function removeSpinner(){
+      $("#loader").remove();
+    }
+
+    // Function to add a parameter to a URL
+    function addParamToUrl(url, paramName, paramValue) {
+        var urlObj = new URL(url, window.location.href);
+        urlObj.searchParams.set(paramName, paramValue);
+        return urlObj.toString();
+    }
+
+    // Function to update all iframes
+    function updateIframeSources(paramName, paramValue) {
+        var iframes = document.getElementsByTagName('iframe');
+
+        for (var i = 0; i < iframes.length; i++) {
+            var originalSrc = iframes[i].src;
+            var newSrc = addParamToUrl(originalSrc, paramName, paramValue);
+            iframes[i].src = newSrc;
+        }
+    }
+
+    // replaceHistory: auto-redirect pages pass true so Back never lands on them and re-fires the redirect
+    function callPostIfCookiesDisabled(href, token, additionalParams = {}, replaceHistory = false) {
+        //console.log("Calling callPostIfCookiesDisabled for href: " + href);
+        if (areCookiesEnabled()) {
+            if (replaceHistory) {
+                location.replace(href);
+            } else {
+                location.href = href;
+            }
+        } else {
+            //console.log("Cookies are disabled");
+            //console.log("token used: " + token);
+            //console.log("href: " + href);
+            postToUrl(href, token, additionalParams);
+        }
+    }
+
+    function replaceHrefIfCookiesDisabled(href, token) {
+        if (areCookiesEnabled()) {
+            location.href=href;
+        } else {
+            href = addParamToUrl(href, 'vockey', token);
+            //console.log("Cookies are disabled call href");
+            //console.log("token used: " + token);
+            //console.log("href: " + href);
+            location.href=href;
+        }
+    }
+
+</script>
+<script>
+        var vocCookiesDisabled = false;
+    if (!areCookiesEnabled()) {
+      //console.log("areCookiesEnabled - false");
+      vocCookiesDisabled = true;
+    }
+    window.addEventListener('load', function() {
+        //console.log("window onload cookies");
+        function vocChangeGetLinksToPost() {
+            //console.log("Iterating all href a links ");
+            // Attach event listeners to all hyperlinks
+            var links = document.getElementsByTagName('a');
+            //console.log("Total: " + links.length);
+            for (var i = 0; i < links.length; i++) {
+                //console.log("0. Iterating i: " + i + "href: " + links[i].href);
+                var href = links[i].getAttribute('href');
+                //console.log("1. Iterating i: " + i + "href: " + href);
+                if (href == null || href == undefined || href.startsWith('#') || href.startsWith('http://') || href.startsWith('https://')) {
+                    continue;
+                }
+                //console.log("2. Iterating i: " + i + "link: " + href);
+                links[i].addEventListener('click', function(event) {
+                    event.preventDefault(); // Prevent the default GET request
+                    postToUrl(this.href, '8532af2c7272931ae1319ebe6148cebabbc37ec3648956d4ad0a655768c9246c'); // Call the POST function
+                });
+            }
+        }
+
+        //Add token to all iframes
+        //can not be used now - as there are iFrames for terminal/containers which uses
+        //proxy.vocareum.com and this is messing things up
+        //updateIframeSources('vockey', '8532af2c7272931ae1319ebe6148cebabbc37ec3648956d4ad0a655768c9246c');
+
+
+        if (vocCookiesDisabled) {
+          //console.log("Cookies are disabled");
+          vocChangeGetLinksToPost(); 
+        } else {
+          //console.log("Cookies are enabled");
+        }
+        removeSpinner();
+        //console.log("Done");
+    });
+</script>
+<!--
+        <script type="text/javascript">
+          function removeSpinner(){
+            $("#loader").remove();
+          }
+        </script>
+-->
+    </head>
+    <!-- body onload="removeSpinner()" -->
+    <body>
+                <!-- placeholder
+        <div id="opennewtab" class="alert alert-block alert-warning hidden" role="alert">
+          <p><b>It seems that third-party cookies are disabled in your browser, preventing Vocareum from being iframed. Please click this button to open Vocareum in a new tab.</b></p>
+          <br/>
+          <button type='button' onclick='makePostRequestInNewTab()'
+                style='cursor: pointer; background-color: #394B58;border: none;color: white;padding: 15px 32px;text-align: center;text-decoration: none;display: inline-block;font-size: 16px;'>
+                Open in a New Tab
+          </button>
+        </div>
+        -->
+        <script type="text/javascript">
+            function escapeHtml(string) {
+                const entityMap = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;',
+                    '/': '&#x2F;',
+                    '`': '&#x60;',
+                    '=': '&#x3D;'
+                };
+
+                return String(string).replace(/[&<>"'`=\/]/g, s => {
+                    return entityMap[s];
+                });
+            }
+
+            var postUrlCall = '';
+
+            function makePostRequestInNewTab() {
+                postToUrlInNewTab(postUrlCall, '8532af2c7272931ae1319ebe6148cebabbc37ec3648956d4ad0a655768c9246c');
+            }
+
+            /*
+            //if 3rd party cookies are disabled - give an option to open in a new tab
+            if (self !== top && !areCookiesEnabled()) {
+                postUrlCall = window.location.href;
+                window.stop();
+                removeSpinner();
+                $('#opennewtab').removeClass("hidden");
+            }
+            */
+
+            
+            /* for CSRF tokens */
+            /* NOTE: ajaxPreFilter works better than the ajaxSetup where ajax happens when form.serialize is called */
+            var csrfToken = "8532af2c7272931ae1319ebe6148cebabbc37ec3648956d4ad0a655768c9246c";
+            $.ajaxPrefilter(function (options, originalData, xhr) {
+                if (options.data) {
+                    if (options.data instanceof FormData) {
+                        //let the form send the vockey
+                    } else {
+                        try {
+                            pdata = JSON.parse(options.data);
+                            pdata['vockey'] = csrfToken;
+                            options.data = JSON.stringify(pdata);
+                        } catch (e) {
+                            options.data += "&vockey=" + csrfToken;
+                        }
+                    }
+                } else {
+                    options.data = "vockey=" + csrfToken;
+                }
+            });
+
+            function refreshNewSessionPage() {
+                var url = window.location.href;
+                var msg = 'Redirected+to+newly+logged+in+session.+Please+retry+the+operation';
+                if (url.indexOf('?') > -1) {
+                    url += '&w=' + msg;
+                } else {
+                    url += '?w=' + msg;
+                }
+                window.location.href = url;
+            }
+
+            // fieldsObj should be an array of [field name, field value] arrays
+            function sendSlackAlert(channel, title, message, fieldsObj) {
+                $.post({
+                    url: '../util/vcput.php',
+                    data: {
+                        vockey: csrfToken,
+                        a: 'sendSlackAlert',
+                        channel: channel,
+                        title: title,
+                        message: message,
+                        fieldsObj: JSON.stringify(fieldsObj)
+                    }
+                });
+            }
+        </script>
+
+        
+        <div class="clearfix">
+            
+            
+            <div id="page-content" class="clearfix" style="background-color:rgb(255,255,255);margin: 5px 10px 0px 10px;">
+                <div class="row-fluid">
+                    
+                    
+                    
+                    
+                    
+                    <script src="../shared/ace/assets/js/jquery.gritter.min.js"></script>
+
+                    <!-- Displays Maintenance Banner on top of page -->
+                    
+                    <!-- PAGE CONTENT BEGINS HERE -->
+
+                    
+<style>
+    html,
+    body,
+    #page-content {
+        background-color: transparent !important;
+    }
+
+    body {
+        -webkit-box-sizing: border-box;
+        -moz-box-sizing: border-box;
+        box-sizing: border-box;
+    }
+
+    .widget-body {
+        border: none;
+        overflow: auto;
+        background-color: inherit;
+        font-family: 'Lato', sans-serif;
+    }
+
+    :root {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      --nav-panel-background: #f5f5f5;
+      --nav-panel-text: #393939;
+      --nav-panel-border: #dddddd;
+      --nav-panel-link: #0b5ed7;
+    }
+
+    /* VNB stamps data-vnb-theme on <html> from the parent (resizeGradesIframe in
+       vnb/core_framework/navbar.php) - this document cannot see the parent's tokens.
+       Values mirror vnb/stylesheets/voc-notebook.css's dark block. Absent on the
+       legacy editor/clabide modal, which stays light. */
+    html[data-vnb-theme="dark"] {
+      --nav-panel-background: #252526;
+      --nav-panel-text: #d4d4d4;
+      --nav-panel-border: #3c3c3c;
+      --nav-panel-link: #6cb6ff;
+    }
+    html[data-vnb-theme="dark"] body,
+    html[data-vnb-theme="dark"] .widget-body,
+    html[data-vnb-theme="dark"] .widget-body b,
+    html[data-vnb-theme="dark"] .widget-body strong,
+    html[data-vnb-theme="dark"] .widget-body h3,
+    html[data-vnb-theme="dark"] .widget-body td,
+    html[data-vnb-theme="dark"] .widget-body th {
+      color: var(--nav-panel-text);
+    }
+    html[data-vnb-theme="dark"] .widget-body a:not(.btn) {
+      color: var(--nav-panel-link);
+    }
+    html[data-vnb-theme="dark"] .widget-body .table,
+    html[data-vnb-theme="dark"] .widget-body .table td,
+    html[data-vnb-theme="dark"] .widget-body .table th,
+    html[data-vnb-theme="dark"] .widget-body table {
+      border-color: var(--nav-panel-border);
+    }
+</style>
+
+<div class="widget-body" style="display: flex; justify-content: center">
+    <div class="row-fluid">
+    <div class="span12" style="background: inherit; margin: 0px; padding: 10px; border: 0px;">
+      <!-- h3>Max 31 pts</h3 -->
+      <!-- div style="font-size: 12px;">Total: 0/31</div -->
+
+      <!- mhui -->
+      <div id="review" style="font-family: 'Lato', sans-serif !important; border: 0px solid red">
+
+      <!-- review-ended -->
+          
+<div id="modal-test-report" class="modal hide fade" tabindex="-1" style="height:50% !important;" >
+  <div class="modal-header no-padding">
+    <div class="table-header">
+      <button type="button" class="close" data-dismiss="modal">
+        <h3>Close</h3>
+        
+      </button>
+      <span style="font-size: 15px">Test Report</span>
+    </div>
+  </div>
+                        
+  <div id="report_test_div" class="modal-body no-padding">
+    <p id="report_test_msg_box" style="margin-left: 10px !important; font-family: Courier;"></p>
+  </div>
+
+</div>
+              <!-- mhui -->
+              <div class="" style="border: 0px solid blue; margin: 0px; min-width: 0px;">
+
+                
+              <!-- div class="span10" -->
+
+                              </div>
+              <div class="clearfix"></div>
+        
+        <style type="text/css">
+          .rubricCriteriaTitle, .rubricCriteriaScore {
+            box-sizing: border-box;
+            height: inherit;
+            border-right: 4px solid #d5d5d5;
+          }
+          
+          .rubricRatingsColumn {
+            max-width: 150px !important;
+            border-left: 1px dotted #c0c0c0;
+          }
+          
+          .ratingSelected {
+            min-width:100px;
+            background-color: lightgray;
+          }
+          
+          .rubricRatings {
+            width: auto !important; 
+            border: 0px solid red !important; 
+            text-shadow: 0px;
+          }
+          
+          .rubricRatingsContainer {
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-start; 
+            vertical-align: middle; 
+            border: 2px solid #cdcee3; 
+            border-radius: 4px;
+          }
+          
+          .rubricReviewComments {
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-start; 
+            vertical-align: middle;
+          }
+          
+          .extraBoldText {
+            font-weight: normal; 
+            text-shadow: 1px 0 black; 
+            letter-spacing: 1px; 
+            color: black;
+          }
+          
+          .rubricViewToggle:hover {
+            cursor: pointer;
+          }
+          
+          .selectedRating {
+            background-color: lightgray;
+          }
+          
+          
+        </style>
+                        <!-- mhui a new table for total score -->
+        <table class="table" style="border: 0px; margin-bottom: 0.5rem;">
+        <tbody>
+          <tr id="totalScore" style="font-weight: bold; border-bottom: 2px solid var(--voc-blue);">
+            <td style="border: 0px solid red; padding-left: 0px; width: 60%;">Total score</td>
+            <td style="border: 0px solid red; text-align: center;">31/31</td>
+          </tr>
+        </tbody>
+        </table>
+        
+                
+        <table class="table" style="border: 0px; margin-bottom:0px !important">
+          <thead style="border: 0px;">
+      <tr style="border: 0px; background-color: transparent !important">
+          <th style="border: 0px; background-color: inherit; text-align: center;"></th>
+                          <th style="border: 0px; background-color: inherit; text-align: center;"> </th>
+                        </tr>
+          </thead>
+          <tbody>
+                                                      <tr style="width: 100%; ">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Answer 01]" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Answer 01]</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >1/1</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                      <tr style="width: 100%; border-top: 1px solid lightgray;">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Answer 02]" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Answer 02]</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >1/1</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                      <tr style="width: 100%; border-top: 1px solid lightgray;">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Answer 03]" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Answer 03]</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >1/1</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                      <tr style="width: 100%; border-top: 1px solid lightgray;">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Answer 04]" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Answer 04]</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >1/1</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                      <tr style="width: 100%; border-top: 1px solid lightgray;">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Answer 05]" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Answer 05]</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >1/1</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                      <tr style="width: 100%; border-top: 1px solid lightgray;">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Answer 06]" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Answer 06]</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >1/1</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                      <tr style="width: 100%; border-top: 1px solid lightgray;">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Task 2] NAT Gateway exists" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Task 2] NAT Gateway exists</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >5/5</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                      <tr style="width: 100%; border-top: 1px solid lightgray;">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Task 3] Launch Template" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Task 3] Launch Template</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >5/5</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                      <tr style="width: 100%; border-top: 1px solid lightgray;">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Task 4] Auto Scaling Group" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Task 4] Auto Scaling Group</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >5/5</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                      <tr style="width: 100%; border-top: 1px solid lightgray;">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Task 5] Load Balancer" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Task 5] Load Balancer</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >5/5</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                      <tr style="width: 100%; border-top: 1px solid lightgray;">
+                              
+                                                          
+                              <script>
+                                function displayRatings(button) {
+                                  // When Rubric is clicked, ensures that the correctly chosen table is highlighted
+                                  var rubricTable = $(button).parent('tr').next('tr.rubricTableDefinitions');
+                                  $(button).find('.rubricViewToggle').html(($(rubricTable).hasClass('hidden-1'))? 'Hide Rubric  <i class="icon-caret-up"></i>' : 'View Rubric  <i class="icon-caret-down"></i>');
+                                  $(rubricTable).hasClass('hidden-1') ? $(rubricTable).removeClass('hidden-1') : $(rubricTable).addClass('hidden-1');
+                                }
+                              </script>
+                              
+                              <td style="border: 0px solid red; padding-left: 0px; width: 60%; font-weight: normal;">
+                                <span title="[Task 6] Testing the web application" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">[Task 6] Testing the web application</span>
+                              </td>
+                                                                      <td class='criteriaScoreResult' style="border: 0px solid red; text-align: center; font-weight: normal;" >5/5</td>
+                                                                        
+                                                                  <!-- Print out Rubric (If multiple part reviews, exlucde 'rating selected') -->
+                                                                
+                                                                  <tr>
+                                  <td style="border: 0;" />
+                                                                                                    
+
+                                  <td style="width: auto !important; border: 0px solid red;">
+                                                                      </td>
+                                                                </tr>
+                                
+                                
+                                                            </tr>
+                                                                        </tbody>
+                    </table>
+                    <!-- mhui -->
+                    <div style="border-top: 2px solid var(--voc-blue); margin: 0px 0px 25px 0px"></div>
+
+                    <table>
+                    <tbody>
+                                                  <!--
+             <td><a class="btn btn-light btn-mini vocbtn-status"><span style="text-decoration: line-through;">Review Comments</span> </a></td>
+             -->
+                                                               </tr>
+                                    </tbody>
+                    </table>
+                    
+                  <div class="clearfix"></div>
+                              
+              
+              
+        </div>
+      
+      
+            
+            
+      
+      <div style="margin-top:10px">
+        
+      </div>
+    </div>
+  </div>
+  
+  <script>
+  var sliderSelector = '.jsSlider',
+      $sliders = $(sliderSelector),
+      $prevBtn = $('#prevBtn'),
+      $nextBtn = $('#nextBtn');
+  
+  $('.jsToggle').on('click', function() {
+    $(this).find('i').toggleClass('hidden-1-important');
+  });
+  
+  $('.jsGradeNotesTextarea').autosize({append: "\n"});
+  
+  $prevBtn.on('click', function() {
+    $sliders.filter(':visible')
+            .addClass('hidden-1')
+            .prev(sliderSelector)
+            .removeClass('hidden-1');
+    
+    $nextBtn.prop('disabled', false);
+    $prevBtn.prop('disabled', !$sliders.filter(':visible').prev(sliderSelector).length);
+  });
+  
+  $nextBtn.on('click', function() {
+    $sliders.filter(':visible')
+            .addClass('hidden-1')
+            .next(sliderSelector)
+            .removeClass('hidden-1');
+    
+    $prevBtn.prop('disabled', false);
+    $nextBtn.prop('disabled', !$sliders.filter(':visible').next(sliderSelector).length);
+  });
+  function getStudentTestReport(stepid, reviewerid) {
+    var url = "../util/vcprojapi.php?t=get_student_test_report&asnid=" + stepid + "&userid=5240598&reviewerid=" + reviewerid + "&tide=0";
+    $.ajax({
+            type: "POST",
+            url: url,
+            data: ''
+          }).done(function(ret_val) {
+          resp = jQuery.parseJSON(ret_val);
+          $('#modal-test-report').modal('show');
+          var target = document.getElementById("report_test_msg_box");
+          var targetDiv = document.getElementById("report_test_div");
+          target.innerHTML = resp.output;
+          targetDiv.scrollTop = targetDiv.scrollHeight;
+    });
+  }
+  
+  $(document).ready(function() {
+      });
+  
+  </script>
+</div>
+
+<script type="text/javascript">
+var vocdomain = document.domain.split('.').slice(-2).join('.');
+document.domain = vocdomain;
+</script>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div id="push" tabindex="0"></div>
+
+        <script src="../shared/ace/assets/js/uncompressed2/ace-elements.js"></script>
+        <script src="../shared/ace/assets/js/jquery.colorbox-min.js"></script>
+
+        <!-- functions start : remove unused ones -->
+        <!-- PCHECK -->
+        <script type="text/javascript">
+
+            /*
+                This section handles auto-hiding the sections in the user dropdown menu.
+            */
+            $(document).ready(function() {
+                let usernav_class = ["usernav-aws", "usernav-org", "usernav-cluster", "usernav-support"];
+                let multiple_sections = false;
+
+                $.each(usernav_class, function(index, usernav) {
+                    let elements = $(`.${usernav}-item`);
+                    if (elements.length === 0) {
+                        $(`.${usernav}-section`).hide();
+                    } else {
+                        multiple_sections = true;
+                    }
+
+
+                });
+
+                if (multiple_sections !== true) {
+                    $(`.usernav-account-section`).hide();
+                }
+            });
+
+
+            function voc_set_tabindex() {
+                try {
+                    if ($_REQUEST['m'] != 'course') {
+                    //do nothing. We really should NOT be setting tabindex > 0 as it breaks accessibility,
+                    //but to avoid breaking anything I am selectively rather than blanket disabling
+                    return;
+                    }
+                    $(".vocelem").each(function (i) {
+                        $(this).attr('tabindex', i + 1);
+                    });
+                } catch (e) {
+                    console.log(e);
+                }
+            }
+
+            $('#navbar-inner-div').off('keydown');
+            $('#navbar-inner-div').attach_accesible_handler();
+
+            //when user acknowledges the msg banner, remove it from URL so it
+            //doesn't reappear on page refresh
+            $(".close_msg_banner").on("click", function() {
+                switch($(this).data('msg-banner')) {
+                    case "error":
+                        removeUrlParam(["e", "e_hash"]);
+                        break;
+                    case "warn":
+                        removeUrlParam(["w", "w_hash"]);
+                        break;
+                    case "success":
+                        removeUrlParam(["success", "s_hash"]);
+                        break;
+                }
+            });
+
+            $(function () {
+
+                
+                $('textarea[class*=autosize]').autosize({append: "\n"});
+
+                $('#accordion2').on('hide', function (e) {
+                    $(e.target).prev().children(0).addClass('collapsed');
+                })
+                $('#accordion2').on('hidden', function (e) {
+                    $(e.target).prev().children(0).addClass('collapsed');
+                })
+                $('#accordion2').on('show', function (e) {
+                    $(e.target).prev().children(0).removeClass('collapsed');
+                })
+                $('#accordion2').on('shown', function (e) {
+                    $(e.target).prev().children(0).removeClass('collapsed');
+                })
+
+                $('#accordion-style').on('click', function (ev) {
+                    var target = $('input', ev.target);
+                    var which = parseInt(target.val());
+                    if (which == 2) $('#accordion').addClass('accordion-style2');
+                    else $('#accordion').removeClass('accordion-style2');
+                });
+
+                var oldie = /msie\s*(8|7|6)/.test(navigator.userAgent.toLowerCase());
+                $('.easy-pie-chart.percentage').each(function () {
+                    $(this).easyPieChart({
+                        barColor: $(this).data('color'),
+                        trackColor: '#EEEEEE',
+                        scaleColor: false,
+                        lineCap: 'butt',
+                        lineWidth: 8,
+                        animate: oldie ? false : 1000,
+                        size: 75
+                    }).css('color', $(this).data('color'));
+                });
+
+                $('[data-rel=tooltip]').tooltip();
+                $('[data-rel=popover]').popover({html: true});
+                $('#spinner-opts small').css({display: 'inline-block', width: '60px'});
+
+                var slide_styles = ['', 'green', 'red', 'purple', 'orange', 'dark'];
+                var ii = 0;
+                $("#spinner-opts input[type=text]").each(function () {
+                    var $this = $(this);
+                    $this.hide().after('<span />');
+                    $this.next().addClass('ui-slider-small').addClass("inline ui-slider-" + slide_styles[ii++ % slide_styles.length]).css({'width': '125px'}).slider({
+                        value: parseInt($this.val()),
+                        range: "min",
+                        animate: true,
+                        min: parseInt($this.data('min')),
+                        max: parseInt($this.data('max')),
+                        step: parseFloat($this.data('step')),
+                        slide: function (event, ui) {
+                        $this.attr('value', ui.value);
+                        spinner_update();
+                        }
+                    });
+                });
+
+
+                $.fn.spin = function (opts) {
+                    this.each(function () {
+                        var $this = $(this),
+                        data = $this.data();
+
+                        if (data.spinner) {
+                            data.spinner.stop();
+                            delete data.spinner;
+                        }
+                        if (opts !== false) {
+                            data.spinner = new Spinner($.extend({color: $this.css('color')}, opts)).spin(this);
+                        }
+                    });
+                    return this;
+                };
+
+                function spinner_update() {
+                    var opts = {};
+                    $('#spinner-opts input[type=text]').each(function () {
+                        opts[this.name] = parseFloat(this.value);
+                    });
+                    $('#spinner-preview').spin(opts);
+                }
+
+
+                $('#id-pills-stacked').removeAttr('checked').on('click', function () {
+                    $('.nav-pills').toggleClass('nav-stacked');
+                });
+
+
+            });
+        </script>
+        <!-- functions end -->
+
+
+        <!-- it might be used by both TA and grader so putting it under main.php -->
+        <script>
+        function hideNamesOnDashboard() {
+            $('.studentNameDashboard').addClass('hidden-1');
+            $('.anonymousInfoDashboard').removeClass('hidden-1');
+        }
+
+        function showNamesOnDashboard() {
+            $('.studentNameDashboard').removeClass('hidden-1');
+            $('.anonymousInfoDashboard').addClass('hidden-1');
+        }
+
+        $('#showHideStudentNameDashboard').on('click', function () {
+            if ($(this).text() == 'Hide Names') {
+                hideNamesOnDashboard();
+                $(this).html('Show Names');
+                hideNamesDashboard = 1;
+            } else {
+                showNamesOnDashboard();
+                $(this).html('Hide Names');
+                hideNamesDashboard = 0;
+            }
+        });
+        </script>
+
+    </body>
+</html>
+
+<script>
+    
+
+    $(document).ready(function() {
+        // Create a MutationObserver to watch for added nodes
+        let voc_gritter_observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                mutation.addedNodes.forEach(function(node) {
+                    if ($(node).hasClass('gritter-item-wrapper')) {
+                        $(node).attr({
+                            'role': 'alert',
+                            'aria-atomic': 'true'
+                        });
+                    }
+                });
+            });
+        });
+
+        // Start observing the document body for added nodes
+        voc_gritter_observer.observe(document.body, { childList: true, subtree: true });
+    });
+
+    // a11y: Modal focus trap for Bootstrap 2
+    // Moves focus into modal on open, traps Tab within it, restores focus on close
+    function vocModalFocusable($modal) {
+        return $modal.find("a, button, input, select, textarea, [tabindex]").filter(function() {
+            return $(this).is(":visible") && !$(this).is("[tabindex='-1']")
+                && this.offsetWidth > 0 && this.offsetHeight > 0;
+        });
+    }
+    $(document).on("shown", ".modal", function(e) {
+        if (e.target !== this) return;
+        var $modal = $(this);
+        $modal.data("previousFocus", document.activeElement);
+        var $focusable = vocModalFocusable($modal);
+        // Delay + focusVisible: true ensures focus indicator renders after fade-in transition
+        if ($focusable.length) setTimeout(function() { $focusable.first()[0].focus({focusVisible: true}); }, 100);
+
+        $modal.on("keydown.focustrap", function(e) {
+            if (e.keyCode !== 9) return;
+            var focusable = vocModalFocusable($modal);
+            var first = focusable.first()[0];
+            var last = focusable.last()[0];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        });
+    });
+    $(document).on("hidden", ".modal", function(e) {
+        if (e.target !== this) return;
+        var prev = $(this).data("previousFocus");
+        $(this).off("keydown.focustrap");
+        if (prev && typeof prev.focus === "function") prev.focus();
+    });
+
+</script>
